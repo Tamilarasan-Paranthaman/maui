@@ -1,4 +1,6 @@
 #nullable enable
+Microsoft.Maui.Controls.GroupableItemsView.ScrollToGroup(int groupIndex, bool animate = true) -> void
+Microsoft.Maui.Controls.GroupableItemsView.ScrollToGroup(object! group, bool animate = true) -> void
 ~static Microsoft.Maui.Controls.ResourceDictionary.CreateMergedDictionary<T>(Microsoft.Maui.Controls.ResourceDictionary mergeTarget) -> T
 ~override Microsoft.Maui.Controls.Handlers.Items.MauiRecyclerView<TItemsView, TAdapter, TItemsViewSource>.SetAdapter(AndroidX.RecyclerView.Widget.RecyclerView.Adapter adapter) -> void
 ~override Microsoft.Maui.Controls.Handlers.Items.MauiRecyclerView<TItemsView, TAdapter, TItemsViewSource>.SwapAdapter(AndroidX.RecyclerView.Widget.RecyclerView.Adapter adapter, bool removeAndRecycleExistingViews) -> void
