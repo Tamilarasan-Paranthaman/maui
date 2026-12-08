@@ -15,7 +15,7 @@ namespace Microsoft.Maui.Controls
 	/// and the <see cref="Value"/> property to get or set the current selection.
 	/// </remarks>
 	[DebuggerDisplay("{GetDebuggerDisplay(), nq}")]
-	public partial class Slider : View, ISliderController, IElementConfiguration<Slider>, ISlider
+	public partial class Slider : View, ISliderController, IElementConfiguration<Slider>, ISlider, ISteppedSlider
 	{
 		// Stores the value that was requested by the user, before clamping
 		double _requestedValue = 0d;
@@ -41,6 +41,12 @@ namespace Microsoft.Maui.Controls
 				slider.RecoerceValue();
 			});
 
+		/// <summary>Bindable property for <see cref="StepWidth"/>.</summary>
+		public static readonly BindableProperty StepWidthProperty = BindableProperty.Create(
+			nameof(StepWidth), typeof(double?), typeof(Slider), null,
+			validateValue: (_, value) => value is null || value is double width && width > 0 && SliderSteps.IsFinite(width),
+			propertyChanged: (bindable, _, _) => ((Slider)bindable).RecoerceValue(stepChanged: true));
+
 		/// <summary>Bindable property for <see cref="Value"/>. This is a bindable property.</summary>
 		public static readonly BindableProperty ValueProperty = BindableProperty.Create(nameof(Value), typeof(double), typeof(Slider), 0d, BindingMode.TwoWay, coerceValue: (bindable, value) =>
 		{
@@ -53,6 +59,8 @@ namespace Microsoft.Maui.Controls
 				slider._userSetValue = true;
 			}
 			var coerced = original.Clamp(slider.Minimum, slider.Maximum);
+			if (SliderSteps.TryCreate(slider, out var steps))
+				coerced = steps.Snap(coerced);
 			return coerced == original ? value : (object)coerced;
 		}, propertyChanged: (bindable, oldValue, newValue) =>
 		{
@@ -60,16 +68,16 @@ namespace Microsoft.Maui.Controls
 			slider.ValueChanged?.Invoke(slider, new ValueChangedEventArgs((double)oldValue, (double)newValue));
 		});
 
-		void RecoerceValue()
+		void RecoerceValue(bool stepChanged = false)
 		{
 			_isRecoercing = true;
 			try
 			{
-				// If the user explicitly set Value, try to restore the requested value within the new range
-				if (_userSetValue)
-					Value = _requestedValue;
+				double requested = _userSetValue ? _requestedValue : Value.Clamp(Minimum, Maximum);
+				if (stepChanged || StepWidth.HasValue)
+					SetValue(ValueProperty, requested, SetterSpecificity.FromHandler);
 				else
-					Value = Value.Clamp(Minimum, Maximum);
+					Value = requested;
 			}
 			finally
 			{
@@ -220,6 +228,18 @@ namespace Microsoft.Maui.Controls
 			set { SetValue(MinimumProperty, value); }
 		}
 
+		/// <summary>Gets or sets the interval between selectable values, in slider units.</summary>
+		/// <remarks>
+		/// A positive, finite interval snaps <see cref="Value"/> to the nearest stop starting at
+		/// <see cref="Minimum"/>, with ties going to the higher stop. <see cref="Maximum"/> is
+		/// always selectable. The default, <see langword="null"/>, leaves stepping disabled.
+		/// </remarks>
+		public double? StepWidth
+		{
+			get => (double?)GetValue(StepWidthProperty);
+			set => SetValue(StepWidthProperty, value);
+		}
+
 		/// <summary>
 		/// Gets or sets the current value of the slider.
 		/// This is a bindable property.
@@ -271,6 +291,12 @@ namespace Microsoft.Maui.Controls
 		}
 
 		IImageSource ISlider.ThumbImageSource => ThumbImageSource;
+
+		void ISteppedSlider.SetStepValue(double value)
+		{
+			if (Value != value)
+				SetValue(ValueProperty, value, SetterSpecificity.FromHandler);
+		}
 
 		void ISlider.DragCompleted()
 		{
