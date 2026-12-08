@@ -1,4 +1,7 @@
 #nullable enable
+Microsoft.Maui.Controls.ToolbarItem.IsVisible.get -> bool
+Microsoft.Maui.Controls.ToolbarItem.IsVisible.set -> void
+~static readonly Microsoft.Maui.Controls.ToolbarItem.IsVisibleProperty -> Microsoft.Maui.Controls.BindableProperty
 Microsoft.Maui.Controls.GroupableItemsView.ScrollToGroup(int groupIndex, bool animate = true) -> void
 Microsoft.Maui.Controls.GroupableItemsView.ScrollToGroup(object! group, bool animate = true) -> void
 ~static Microsoft.Maui.Controls.ResourceDictionary.CreateMergedDictionary<T>(Microsoft.Maui.Controls.ResourceDictionary mergeTarget) -> T

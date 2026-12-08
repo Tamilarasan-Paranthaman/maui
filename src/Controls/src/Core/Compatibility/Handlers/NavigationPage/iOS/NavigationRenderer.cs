@@ -1438,6 +1438,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			List<ToolbarItem> _trackedToolbarItems = new List<ToolbarItem>();
 			readonly NativeElementRegistrationSet _nativeToolbarRegistrations = new NativeElementRegistrationSet();
 			bool _toolbarUpdatePending = false;
+			bool _fullToolbarUpdatePending;
 
 			public ParentingViewController(NavigationRenderer navigation)
 			{
@@ -2037,7 +2038,7 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 
 				foreach (var item in _tracker.ToolbarItems)
 				{
-					if (item.Order == ToolbarItemOrder.Secondary)
+					if (item.IsVisible && item.Order == ToolbarItemOrder.Secondary)
 						(secondaries ??= []).Add(CreateSecondaryPlatformAction(item));
 				}
 
@@ -2048,10 +2049,12 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 			void OnToolbarItemPropertyChanged(object sender, PropertyChangedEventArgs e)
 			{
 				var item = sender as ToolbarItem;
-				var isRelevantProperty =
-					e.PropertyName == MenuItem.IsEnabledProperty.PropertyName ||
-					e.PropertyName == MenuItem.TextProperty.PropertyName ||
-					e.PropertyName == MenuItem.IconImageSourceProperty.PropertyName;
+				var visibilityChanged = e.PropertyName == ToolbarItem.IsVisibleProperty.PropertyName;
+				var isRelevantProperty = visibilityChanged ||
+					(item is { IsVisible: true } &&
+						(e.PropertyName == MenuItem.IsEnabledProperty.PropertyName ||
+						 e.PropertyName == MenuItem.TextProperty.PropertyName ||
+						 e.PropertyName == MenuItem.IconImageSourceProperty.PropertyName));
 
 				if (item is null || !isRelevantProperty)
 					return;
@@ -2062,19 +2065,26 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 					return;
 				}
 
-				// Throttle updates to prevent excessive rebuilding when multiple properties change rapidly
+				// Visibility changes can add or remove the overflow button itself.
+				_fullToolbarUpdatePending |= visibilityChanged || item.Order != ToolbarItemOrder.Secondary;
 				if (!_toolbarUpdatePending)
 				{
 					_toolbarUpdatePending = true;
 					BeginInvokeOnMainThread(() =>
 					{
 						_toolbarUpdatePending = false;
-						if (!_disposed)
+						var fullUpdate = _fullToolbarUpdatePending;
+						_fullToolbarUpdatePending = false;
+						if (!_disposed && Child is not null)
 						{
-							if (item.Order == ToolbarItemOrder.Secondary)
-								UpdateSecondaryMenuOnly();
-							else
+							if (fullUpdate)
+							{
 								UpdateToolbarItems();
+							}
+							else
+							{
+								UpdateSecondaryMenuOnly();
+							}
 						}
 					});
 				}
@@ -2157,6 +2167,10 @@ namespace Microsoft.Maui.Controls.Handlers.Compatibility
 				{
 					item.PropertyChanged += OnToolbarItemPropertyChanged;
 					_trackedToolbarItems.Add(item);
+					if (!item.IsVisible)
+					{
+						continue;
+					}
 
 					if (item.Order == ToolbarItemOrder.Secondary)
 					{
