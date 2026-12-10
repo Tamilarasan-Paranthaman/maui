@@ -160,7 +160,7 @@ namespace Microsoft.Maui.Platform
 			}
 		}
 
-		internal static void SetupContainer(AView platformView, Context context, AView containerView, Action<AView> setWrapperView)
+		internal static void SetupContainer(AView platformView, Context context, AView containerView, Action<AView> setWrapperView, Func<Context, WrapperView> createWrapperView = null)
 		{
 			if (context == null || platformView == null || containerView != null)
 				return;
@@ -170,7 +170,7 @@ namespace Microsoft.Maui.Platform
 			var oldIndex = oldParent?.IndexOfChild(platformView);
 			oldParent?.RemoveView(platformView);
 
-			containerView ??= new WrapperView(context);
+			containerView = createWrapperView?.Invoke(context) ?? new WrapperView(context);
 			setWrapperView.Invoke(containerView);
 
 			// Transfer any existing transforms from the inner view to the wrapper

@@ -1,1 +1,4 @@
-#nullable enable
+﻿#nullable enable
+override Microsoft.Maui.Handlers.CheckBoxHandler.NeedsContainer.get -> bool
+override Microsoft.Maui.Handlers.CheckBoxHandler.RemoveContainer() -> void
+override Microsoft.Maui.Handlers.CheckBoxHandler.SetupContainer() -> void

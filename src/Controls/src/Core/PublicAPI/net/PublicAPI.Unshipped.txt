@@ -1,4 +1,7 @@
 #nullable enable
+Microsoft.Maui.Controls.CheckBox.Content.get -> object?
+Microsoft.Maui.Controls.CheckBox.Content.set -> void
+static readonly Microsoft.Maui.Controls.CheckBox.ContentProperty -> Microsoft.Maui.Controls.BindableProperty!
 Microsoft.Maui.Controls.Slider.StepWidth.get -> double?
 Microsoft.Maui.Controls.Slider.StepWidth.set -> void
 ~static readonly Microsoft.Maui.Controls.Slider.StepWidthProperty -> Microsoft.Maui.Controls.BindableProperty

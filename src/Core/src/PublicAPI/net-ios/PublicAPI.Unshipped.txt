@@ -1,2 +1,5 @@
-#nullable enable
+﻿#nullable enable
+override Microsoft.Maui.Handlers.CheckBoxHandler.NeedsContainer.get -> bool
+override Microsoft.Maui.Handlers.CheckBoxHandler.RemoveContainer() -> void
+override Microsoft.Maui.Handlers.CheckBoxHandler.SetupContainer() -> void
 static Microsoft.Maui.Handlers.MenuFlyoutItemHandler.MapSource(Microsoft.Maui.Handlers.IMenuFlyoutItemHandler! handler, Microsoft.Maui.IMenuFlyoutItem! view) -> void
